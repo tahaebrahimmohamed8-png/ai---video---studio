@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو توليد الفيديوهات المتكامل (حتى 10 دقائق)</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f172a;
+      --panel-2: #162238;
+      --border: #273754;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.55; }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.45rem; color: var(--accent-2); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .auth-group, .user-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--panel-2);
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-google { background: #dc2626; }
+    .btn-apple { background: #000000; border-color: #475569; }
+    .btn-ms { background: #0284c7; }
+    .btn-ok { background: var(--ok); color: #03261b; }
+    .btn-warn { background: var(--warn); color: #271700; }
+    .btn-err { background: var(--err); }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .card h2 { margin: 0; font-size: 1.1rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+
+    .field { display: grid; gap: 6px; }
+    label { font-size: 0.9rem; color: #cbd5e1; font-weight: 600; }
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent-2); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 1.25rem; font-weight: 800; color: var(--accent-2); }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+
+    .scenes-list { display: grid; gap: 10px; max-height: 430px; overflow: auto; padding-left: 4px; }
+    .scene-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .scene-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--accent); }
+    .scene-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 8px; }
+
+    .progress-wrap { background: var(--bg); border: 1px solid var(--border); border-radius: 999px; height: 14px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.25s ease; }
+
+    .status-box {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .status-ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.12); color: #a7f3d0; }
+    .status-err { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.12); color: #fecaca; }
+    .status-warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); color: #fde68a; }
+
+    video { width: 100%; border-radius: 12px; background: #000; border: 1px solid var(--border); }
+    pre.code-box {
+      margin: 0;
+      background: #050913;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      overflow: auto;
+      max-height: 260px;
+      direction: ltr;
+      text-align: left;
+    }
+    .log-list {
+      background: #050913;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      max-height: 200px;
+      overflow: auto;
+      display: grid;
+      gap: 4px;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الشريط العلوي وتسجيل الدخول -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>🎬 استوديو توليد الفيديوهات (مجاني حتى 10 دقائق)</h1>
+        <p>ملف مزدوج متكامل: واجهة استوديو + مخطط مشاهد + طبقة ربط خلفية + جاهز لـ GitHub Pages</p>
+      </div>
+
+      <div id="authButtons" class="auth-group">
+        <button class="btn btn-google" onclick="StudioAuth.login('google')">Google</button>
+        <button class="btn btn-apple" onclick="StudioAuth.login('apple')">Apple</button>
+        <button class="btn btn-ms" onclick="StudioAuth.login('microsoft')">Microsoft</button>
+        <button class="btn btn-outline" onclick="StudioAuth.guestDemo()">وضع معاينة محلي</button>
+      </div>
+
+      <div id="userBar" class="user-group" style="display:none;">
+        <span class="badge" id="userBadge">غير مسجل</span>
+        <button class="btn btn-err btn-sm" onclick="StudioAuth.logout()">خروج</button>
+      </div>
+    </header>
+
+    <!-- مؤشرات سريعة -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="val" id="kpiMinutes">1 د</div>
+        <div class="lbl">المدة المطلوبة (الحد 10 د)</div>
+      </div>
+      <div class="kpi">
+        <div class="val" id="kpiScenes">6</div>
+        <div class="lbl">عدد المشاهد المقسّمة</div>
+      </div>
+      <div class="kpi">
+        <div class="val" id="kpiQuota">0 / 10 د</div>
+        <div class="lbl">استهلاك الجلسة الحالية</div>
+      </div>
+    </section>
+
+    <!-- الشبكة الرئيسية -->
+    <div class="grid-main">
+      <!-- العمود الأيمن: إعداد الفيديو والمشاهد -->
+      <section class="card">
+        <h2>1. إعداد المشروع وتقسيم المشاهد</h2>
+
+        <div class="field">
+          <label for="projectTitle">عنوان المشروع</label>
+          <input id="projectTitle" type="text" value="فيلم وثائقي قصير عن الفضاء" />
+        </div>
+
+        <div class="field">
+          <label for="mainPrompt">الوصف الرئيسي (Prompt)</label>
+          <textarea id="mainPrompt" rows="3" placeholder="اكتب فكرة الفيديو بالتفصيل...">رحلة بصرية عبر السدم الكونية ومحطات الفضاء بإضاءة سينمائية واقعية</textarea>
+        </div>
+
+        <div class="row-3">
+          <div class="field">
+            <label for="durationMin">المدة (دقائق: 1–10)</label>
+            <input id="durationMin" type="number" min="1" max="10" value="1" />
+          </div>
+          <div class="field">
+            <label for="sceneSec">طول المشهد (ثوانٍ)</label>
+            <select id="sceneSec">
+              <option value="10" selected>10 ثوانٍ</option>
+              <option value="15">15 ثانية</option>
+              <option value="20">20 ثانية</option>
+              <option value="30">30 ثانية</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="aspectRatio">الأبعاد</label>
+            <select id="aspectRatio">
+              <option value="16:9" selected>16:9 (يوتيوب)</option>
+              <option value="9:16">9:16 (شورتس/تيك توك)</option>
+              <option value="1:1">1:1 (مربع)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="durationRange">شريط التحكم السريع بالمدة</label>
+          <input id="durationRange" type="range" min="1" max="10" value="1" />
+        </div>
+
+        <div class="row-2">
+          <button class="btn btn-outline" onclick="Storyboard.rebuild()">↻ إعادة توليد جدول المشاهد</button>
+          <button class="btn btn-ok" id="btnGenerateAll" onclick="Pipeline.start()">▶ توليد ودمج الفيديو</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div id="statusBox" class="status-box">جاهز للبدء. الحد الأقصى المسموح هو 10 دقائق لكل طلب.</div>
+
+        <div class="scenes-list" id="scenesList"></div>
+      </section>
+
+      <!-- العمود الأيسر: المعاينة، إعدادات الخلفية، والسجل -->
+      <aside class="card">
+        <h2>2. المعاينة والربط الخلفي</h2>
+
+        <div id="videoContainer">
+          <video id="videoPlayer" controls preload="metadata"></video>
+        </div>
+
+        <div class="field">
+          <label for="backendMode">وضع الطبقة الخلفية (Backend Adapter)</label>
+          <select id="backendMode">
+            <option value="mock" selected>محاكاة محلية (للتجربة الفورية)</option>
+            <option value="worker">ربط API خارجي / Cloudflare Worker</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="workerEndpoint">رابط نقطة النهاية (POST Endpoint)</label>
+          <input id="workerEndpoint" type="url" placeholder="https://your-worker.workers.dev/api/render" />
+        </div>
+
+        <div class="row-2">
+          <button class="btn btn-outline" onclick="StorageManager.exportProject()">⬇ تصدير JSON</button>
+          <button class="btn btn-outline" onclick="StorageManager.clearProject()">🗑 مسح الجلسة</button>
+        </div>
+
+        <h2>3. سجل التنفيذ (Logs)</h2>
+        <div class="log-list" id="logList"></div>
+
+        <h2>4. قالب GitHub Actions للنشر</h2>
+        <pre class="code-box" id="workflowBox"></pre>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithPopup,
+      GoogleAuthProvider,
+      OAuthProvider,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // ضع بيانات مشروعك من Firebase Console هنا
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT",
+      appId: "YOUR_APP_ID"
+    };
+
+    const MAX_MINUTES = 10;
+    const STORAGE_KEY = "vid_studio_v2_state";
+    const SAMPLE_VIDEO_URL = "https://www.w3schools.com/html/mov_bbb.mp4";
+
+    const state = {
+      user: null,
+      usedMinutes: 0,
+      isRunning: false,
+      scenes: []
+    };
+
+    const els = {
+      authButtons: document.getElementById("authButtons"),
+      userBar: document.getElementById("userBar"),
+      userBadge: document.getElementById("userBadge"),
+      projectTitle: document.getElementById("projectTitle"),
+      mainPrompt: document.getElementById("mainPrompt"),
+      durationMin: document.getElementById("durationMin"),
+      durationRange: document.getElementById("durationRange"),
+      sceneSec: document.getElementById("sceneSec"),
+      aspectRatio: document.getElementById("aspectRatio"),
+      backendMode: document.getElementById("backendMode"),
+      workerEndpoint: document.getElementById("workerEndpoint"),
+      scenesList: document.getElementById("scenesList"),
+      progressBar: document.getElementById("progressBar"),
+      statusBox: document.getElementById("statusBox"),
+      videoPlayer: document.getElementById("videoPlayer"),
+      logList: document.getElementById("logList"),
+      kpiMinutes: document.getElementById("kpiMinutes"),
+      kpiScenes: document.getElementById("kpiScenes"),
+      kpiQuota: document.getElementById("kpiQuota"),
+      btnGenerateAll: document.getElementById("btnGenerateAll"),
+      workflowBox: document.getElementById("workflowBox")
+    };
+
+    function log(msg, level = "INFO") {
+      const time = new Date().toLocaleTimeString("ar-EG");
+      const line = document.createElement("div");
+      line.textContent = `[${time}] [${level}] ${msg}`;
+      els.logList.prepend(line);
+    }
+
+    function setStatus(msg, type = "default") {
+      els.statusBox.className = "status-box";
+      if (type === "ok") els.statusBox.classList.add("status-ok");
+      if (type === "err") els.statusBox.classList.add("status-err");
+      if (type === "warn") els.statusBox.classList.add("status-warn");
+      els.statusBox.textContent = msg;
+    }
+
+    function clampMinutes(val) {
+      const n = Math.floor(Number(val) || 1);
+      return Math.min(MAX_MINUTES, Math.max(1, n));
+    }
+
+    // تهيئة Firebase مع حماية في حال لم تُعدّل المفاتيح بعد
+    let auth = null;
+    try {
+      if (!FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) {
+        const app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            state.user = { uid: user.uid, name: user.displayName || user.email || "مستخدم", provider: "firebase" };
+            renderAuth();
+            log(`تم تسجيل الدخول عبر Firebase: ${state.user.name}`);
+          } else if (state.user?.provider === "firebase") {
+            state.user = null;
+            renderAuth();
+          }
+        });
+      } else {
+        log("مفاتيح Firebase لم تُعدّل بعد؛ يمكنك استخدام وضع المعاينة المحلي.", "WARN");
+      }
+    } catch (err) {
+      log(`خطأ في تهيئة Firebase: ${err.message}`, "ERR");
+    }
+
+    function renderAuth() {
+      const loggedIn = Boolean(state.user);
+      els.authButtons.style.display = loggedIn ? "none" : "flex";
+      els.userBar.style.display = loggedIn ? "flex" : "none";
+      if (loggedIn) {
+        els.userBadge.textContent = `${state.user.name} (${state.user.provider})`;
+      }
+    }
+
+    window.StudioAuth = {
+      async login(providerKey) {
+        if (!auth) {
+          setStatus("أدخل إعدادات Firebase أولاً أو استخدم وضع المعاينة المحلي.", "warn");
+          return;
+        }
+        const provider =
+          providerKey === "google"
+            ? new GoogleAuthProvider()
+            : new OAuthProvider(providerKey === "apple" ? "apple.com" : "microsoft.com");
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          setStatus(`فشل تسجيل الدخول (${providerKey}): ${err.message}`, "err");
+          log(err.message, "ERR");
+        }
+      },
+      guestDemo() {
+        state.user = { uid: "local-demo-user", name: "مستخدم تجريبي", provider: "local" };
+        renderAuth();
+        setStatus("تم تفعيل وضع المعاينة المحلي.", "ok");
+        log("تم تفعيل وضع المعاينة المحلي.");
+      },
+      async logout() {
+        try {
+          if (auth && state.user?.provider === "firebase") {
+            await signOut(auth);
+          }
+        } finally {
+          state.user = null;
+          renderAuth();
+          log("تم تسجيل الخروج.");
+        }
+      }
+    };
+
+    // مخطط المشاهد لتقسيم 1–10 دقائق
+    window.Storyboard = {
+      rebuild() {
+        const minutes = clampMinutes(els.durationMin.value);
+        els.durationMin.value = minutes;
+        els.durationRange.value = minutes;
+
+        const sceneSec = Number(els.sceneSec.value) || 10;
+        const totalSec = minutes * 60;
+        const count = Math.max(1, Math.ceil(totalSec / sceneSec));
+        const basePrompt = els.mainPrompt.value.trim() || "مشهد سينمائي";
+
+        state.scenes = Array.from({ length: count }, (_, idx) => {
+          const start = idx * sceneSec;
+          const dur = Math.min(sceneSec, totalSec - start);
+          return {
+            id: `scene-${idx + 1}`,
+            index: idx + 1,
+            durationSec: dur,
+            prompt: `${basePrompt} — الجزء ${idx + 1} من ${count}`,
+            status: "pending"
+          };
+        });
+
+        renderScenes();
+        updateKPIs();
+        StorageManager.save();
+        log(`تم بناء ${count} مشاهد بإجمالي ${minutes} دقيقة.`);
+      },
+      updatePrompt(index, value) {
+        if (!state.scenes[index]) return;
+        state.scenes[index].prompt = value;
+        StorageManager.save();
+      },
+      moveScene(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= state.scenes.length) return;
+        const [item] = state.scenes.splice(index, 1);
+        state.scenes.splice(target, 0, item);
+        state.scenes.forEach((s, i) => (s.index = i + 1));
+        renderScenes();
+        StorageManager.save();
+      },
+      removeScene(index) {
+        if (state.scenes.length <= 1) {
+          setStatus("يجب الإبقاء على مشهد واحد على الأقل.", "warn");
+          return;
+        }
+        state.scenes.splice(index, 1);
+        state.scenes.forEach((s, i) => (s.index = i + 1));
+        renderScenes();
+        updateKPIs();
+        StorageManager.save();
+      }
+    };
+
+    function renderScenes() {
+      els.scenesList.innerHTML = "";
+      state.scenes.forEach((scene, idx) => {
+        const div = document.createElement("div");
+        div.className = "scene-item";
+        div.innerHTML = `
+          <div class="scene-head">
+            <strong>مشهد #${scene.index} (${scene.durationSec} ث)</strong>
+            <span class="badge">${scene.status}</span>
+          </div>
+          <input type="text" value="${escapeAttr(scene.prompt)}" onchange="Storyboard.updatePrompt(${idx}, this.value)" />
+          <div class="scene-actions">
+            <button class="btn btn-outline btn-sm" onclick="Storyboard.moveScene(${idx}, -1)">↑ للأعلى</button>
+            <button class="btn btn-outline btn-sm" onclick="Storyboard.moveScene(${idx}, 1)">↓ للأسفل</button>
+            <button class="btn btn-err btn-sm" onclick="Storyboard.removeScene(${idx})">حذف</button>
+          </div>
+        `;
+        els.scenesList.appendChild(div);
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function updateKPIs() {
+      const minutes = clampMinutes(els.durationMin.value);
+      const totalSec = state.scenes.reduce((acc, s) => acc + Number(s.durationSec || 0), 0);
+      els.kpiMinutes.textContent = `${minutes} د`;
+      els.kpiScenes.textContent = `${state.scenes.length} (${totalSec}ث)`;
+      els.kpiQuota.textContent = `${state.usedMinutes} / ${MAX_MINUTES} د`;
+    }
+
+    // طبقة خلفية مزدوجة: محاكاة أو ربط API خارجي
+    const BackendAdapter = {
+      async renderBatch(payload) {
+        if (els.backendMode.value === "worker") {
+          const endpoint = els.workerEndpoint.value.trim();
+        
